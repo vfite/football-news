@@ -10,14 +10,12 @@ import com.vfite.football.data.db.FootballDatabase
 import com.vfite.football.data.db.SnapshotDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import org.kodein.di.DI
-import org.kodein.di.bind
-import org.kodein.di.instance
-import org.kodein.di.singleton
+import org.koin.core.module.Module
+import org.koin.dsl.module
 
-fun databaseModule(builder: RoomDatabase.Builder<FootballDatabase>) = DI.Module("DatabaseModule") {
+fun databaseModule(builder: RoomDatabase.Builder<FootballDatabase>): Module = module {
 
-    bind<FootballDatabase>() with singleton {
+    single<FootballDatabase> {
         builder
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
@@ -26,15 +24,15 @@ fun databaseModule(builder: RoomDatabase.Builder<FootballDatabase>) = DI.Module(
             .build()
     }
 
-    bind<SnapshotDao>() with singleton {
-        instance<FootballDatabase>().snapshotDao()
+    single<SnapshotDao> {
+        get<FootballDatabase>().snapshotDao()
     }
 
-    bind<LatestNewsDataSource>() with singleton {
-        RoomLatestNewsDataSource(dao = instance())
+    single<LatestNewsDataSource> {
+        RoomLatestNewsDataSource(dao = get())
     }
 
-    bind<MatchesDataSource>() with singleton {
-        RoomMatchesDataSource(dao = instance())
+    single<MatchesDataSource> {
+        RoomMatchesDataSource(dao = get())
     }
 }

@@ -48,9 +48,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.timber)
 
-    implementation(libs.kodein)
-    implementation(libs.kodein.android)
-    implementation(libs.kodein.conf)
+    implementation(libs.koin.android)
 
     implementation(libs.glide)
 
@@ -58,6 +56,8 @@ dependencies {
 
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.koin.test)
+    testImplementation(libs.ktor.client.core)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

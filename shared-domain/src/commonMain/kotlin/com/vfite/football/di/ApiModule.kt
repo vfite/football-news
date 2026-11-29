@@ -9,14 +9,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import org.kodein.di.DI
-import org.kodein.di.bind
-import org.kodein.di.instance
-import org.kodein.di.singleton
+import org.koin.core.module.Module
+import org.koin.dsl.module
 
-fun apiModule() = DI.Module("ApiModule") {
+val apiModule: Module = module {
 
-    bind<HttpClient>() with singleton {
+    single<HttpClient> {
         HttpClient(createHttpClientEngine()) {
             expectSuccess = true
             install(ContentNegotiation) {
@@ -25,15 +23,15 @@ fun apiModule() = DI.Module("ApiModule") {
         }
     }
 
-    bind<RssParser>() with singleton {
+    single<RssParser> {
         RssParser()
     }
 
-    bind<ApiClient>() with singleton {
-        ApiClient(httpClient = instance(), rssParser = instance())
+    single<ApiClient> {
+        ApiClient(httpClient = get(), rssParser = get())
     }
 
-    bind<ApiRepository>() with singleton {
-        KtorApiRepository(apiClient = instance())
+    single<ApiRepository> {
+        KtorApiRepository(apiClient = get())
     }
 }

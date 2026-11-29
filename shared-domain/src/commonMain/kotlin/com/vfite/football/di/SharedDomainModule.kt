@@ -5,31 +5,28 @@ import com.vfite.football.data.DefaultNewsRepository
 import com.vfite.football.data.MatchesRepository
 import com.vfite.football.data.NewsRepository
 import com.vfite.football.domain.RefreshDataUseCase
-import org.kodein.di.DI
-import org.kodein.di.bind
-import org.kodein.di.instance
-import org.kodein.di.singleton
+import org.koin.dsl.module
 
-fun sharedDomainModule() = DI.Module("SharedDomainModule") {
+val sharedDomainModule = module {
 
-    bind<NewsRepository>() with singleton {
+    single<NewsRepository> {
         DefaultNewsRepository(
-            apiRepository = instance(),
-            newsDataSource = instance()
+            apiRepository = get(),
+            newsDataSource = get()
         )
     }
 
-    bind<MatchesRepository>() with singleton {
+    single<MatchesRepository> {
         DefaultMatchesRepository(
-            apiRepository = instance(),
-            matchesDataSource = instance()
+            apiRepository = get(),
+            matchesDataSource = get()
         )
     }
 
-    bind<RefreshDataUseCase>() with singleton {
+    single<RefreshDataUseCase> {
         RefreshDataUseCase(
-            newsRepository = instance(),
-            matchesRepository = instance()
+            newsRepository = get(),
+            matchesRepository = get()
         )
     }
 }

@@ -9,17 +9,15 @@ import com.vfite.football.data.models.MatchItem
 import com.vfite.football.util.appWidgetId
 import com.vfite.football.widget.renderer.MatchItemRenderer
 import com.vfite.football.widget.ui.LatestNewsViewModel
-import org.kodein.di.DI
-import org.kodein.di.conf.global
-import org.kodein.di.direct
-import org.kodein.di.instance
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import timber.log.Timber
 
 class MatchesProviderFactory(
     private val context: Context,
     val intent: Intent,
     private val latestNewsViewModel: LatestNewsViewModel
-) : RemoteViewsService.RemoteViewsFactory {
+) : RemoteViewsService.RemoteViewsFactory, KoinComponent {
 
     private lateinit var matchItems: List<MatchItem>
 
@@ -38,8 +36,7 @@ class MatchesProviderFactory(
     override fun getViewAt(position: Int): RemoteViews {
         val matchItem = matchItems[position]
 
-        val matchItemRenderer: MatchItemRenderer =
-            DI.global.direct.instance()
+        val matchItemRenderer: MatchItemRenderer = get()
 
         matchItemRenderer.setItem(matchItem)
         return matchItemRenderer.render(

@@ -8,8 +8,8 @@ import com.vfite.football.di.networkModule
 import com.vfite.football.di.domainModule
 import com.vfite.football.di.sharedDomainModule
 import com.vfite.football.di.systemModule
-import org.kodein.di.DI
-import org.kodein.di.conf.global
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 import timber.log.Timber
 
 class FootballApplication : Application() {
@@ -17,17 +17,16 @@ class FootballApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         Timber.plant(Timber.DebugTree())
-        setupKodein()
-    }
-
-    private fun setupKodein() {
-        with(DI.global) {
-            addImport(networkModule(context = this@FootballApplication))
-            addImport(apiModule())
-            addImport(systemModule(this@FootballApplication))
-            addImport(domainModule(this@FootballApplication))
-            addImport(databaseModule(createDatabaseBuilder(this@FootballApplication)))
-            addImport(sharedDomainModule())
+        startKoin {
+            androidContext(this@FootballApplication)
+            modules(
+                apiModule,
+                databaseModule(createDatabaseBuilder(this@FootballApplication)),
+                sharedDomainModule,
+                networkModule,
+                domainModule,
+                systemModule
+            )
         }
     }
 }
