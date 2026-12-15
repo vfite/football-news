@@ -19,10 +19,10 @@ class FileStorage(val context: Context) {
     }
 
     private fun writeImage(newsItem: NewsItem, onSuccess: (String?) -> Unit) {
-        Timber.d("writeImage: ${newsItem.imageSmall}")
+        Timber.d("writeImage: ${newsItem.imageUrl}")
         Glide.with(context)
             .asBitmap()
-            .load(newsItem.imageSmall)
+            .load(newsItem.imageUrl)
             .into(object: CustomTarget<Bitmap>() {
                 override fun onLoadCleared(placeholder: Drawable?) {
 
@@ -77,7 +77,7 @@ class FileStorage(val context: Context) {
     fun loadImage(newsItem: NewsItem): Bitmap? {
         return newsItem?.let {
             Timber.d("load image for $newsItem")
-            BitmapFactory.decodeFile(newsItem.imageSmall)
+            BitmapFactory.decodeFile(newsItem.imageUrl)
         }
     }
 

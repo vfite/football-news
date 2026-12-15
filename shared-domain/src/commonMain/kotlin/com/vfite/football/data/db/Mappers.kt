@@ -2,32 +2,25 @@ package com.vfite.football.data.db
 
 import com.vfite.football.data.models.MatchItem
 import com.vfite.football.data.models.NewsItem
+import kotlinx.datetime.Instant
 
 internal fun NewsItem.toEntity(position: Int) = NewsItemEntity(
     position = position,
     id = id,
-    itemTitle = itemTitle,
-    imageWide = imageWide,
-    imageSmall = imageSmall,
-    isImportant = isImportant,
-    isVideo = isVideo,
-    category = category,
-    postDate = postDate,
-    commentsCount = commentsCount,
-    commentsCountTop = commentsCountTop
+    title = title,
+    description = description,
+    link = link,
+    imageUrl = imageUrl,
+    pubDateMillis = pubDate?.toEpochMilliseconds()
 )
 
 internal fun NewsItemEntity.toModel() = NewsItem(
     id = id,
-    itemTitle = itemTitle,
-    imageWide = imageWide,
-    imageSmall = imageSmall,
-    isImportant = isImportant,
-    isVideo = isVideo,
-    category = category,
-    postDate = postDate,
-    commentsCount = commentsCount,
-    commentsCountTop = commentsCountTop
+    title = title,
+    description = description,
+    link = link,
+    imageUrl = imageUrl,
+    pubDate = pubDateMillis?.let(Instant::fromEpochMilliseconds)
 )
 
 internal fun MatchItem.toEntity(position: Int) = MatchItemEntity(

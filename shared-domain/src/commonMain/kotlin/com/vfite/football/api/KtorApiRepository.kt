@@ -1,7 +1,8 @@
 package com.vfite.football.api
 
 import com.vfite.football.data.models.MatchesData
-import com.vfite.football.data.models.NewsData
+import com.vfite.football.data.models.MatchesFeed
+import com.vfite.football.data.models.NewsItem
 import com.vfite.football.domain.FeedResult
 import io.ktor.client.plugins.ResponseException
 import io.ktor.util.network.UnresolvedAddressException
@@ -16,11 +17,12 @@ class KtorApiRepository(
     private val apiClient: ApiClient
 ) : ApiRepository {
 
-    override suspend fun getNewsFeed(): FeedResult<NewsData> =
-        safeCall { apiClient.getNewsFeed() }
+    override suspend fun getNewsFeed(): FeedResult<List<NewsItem>> =
+        safeCall { apiClient.getNewsFeed().items.map { it.toNewsItem() } }
 
+    // TODO: matches source not migrated yet; returns an empty day until it is.
     override suspend fun getMatchesFeed(date: LocalDate): FeedResult<MatchesData> =
-        safeCall { apiClient.getMatchesFeed(date) }
+        FeedResult.Success(MatchesData(MatchesFeed(date = date.toString(), items = emptyList())))
 
     private suspend fun <T : Any> safeCall(execute: suspend () -> T): FeedResult<T> {
         return try {

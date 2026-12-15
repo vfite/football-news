@@ -1,5 +1,6 @@
 package com.vfite.football.di
 
+import com.prof18.rssparser.RssParser
 import com.vfite.football.api.ApiClient
 import com.vfite.football.api.ApiRepository
 import com.vfite.football.api.KtorApiRepository
@@ -13,7 +14,7 @@ import org.kodein.di.bind
 import org.kodein.di.instance
 import org.kodein.di.singleton
 
-fun apiModule(baseUrl: String) = DI.Module("ApiModule") {
+fun apiModule() = DI.Module("ApiModule") {
 
     bind<HttpClient>() with singleton {
         HttpClient(createHttpClientEngine()) {
@@ -24,8 +25,12 @@ fun apiModule(baseUrl: String) = DI.Module("ApiModule") {
         }
     }
 
+    bind<RssParser>() with singleton {
+        RssParser()
+    }
+
     bind<ApiClient>() with singleton {
-        ApiClient(httpClient = instance(), baseUrl = baseUrl)
+        ApiClient(httpClient = instance(), rssParser = instance())
     }
 
     bind<ApiRepository>() with singleton {

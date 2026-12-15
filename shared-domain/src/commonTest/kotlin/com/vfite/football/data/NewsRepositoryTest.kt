@@ -25,19 +25,19 @@ class NewsRepositoryTest {
     @Test
     fun successfulRefreshStoresItemsWithFetchTime() = runTest {
         val repository = repository()
-        api.newsResult = FeedResult.Success(newsData(newsItem(1), newsItem(2)))
+        api.newsResult = FeedResult.Success(listOf(newsItem(1), newsItem(2)))
 
         repository.refresh()
 
         val snapshot = repository.getNews()
-        assertEquals(listOf(1L, 2L), snapshot.items.map { it.id })
+        assertEquals(listOf(newsItem(1), newsItem(2)), snapshot.items)
         assertEquals(clock.now, snapshot.fetchedAt)
     }
 
     @Test
     fun refreshWithEmptyListStoresEmptySnapshot() = runTest {
         val repository = repository()
-        api.newsResult = FeedResult.Success(newsData())
+        api.newsResult = FeedResult.Success(emptyList())
 
         repository.refresh()
 
@@ -47,7 +47,7 @@ class NewsRepositoryTest {
     @Test
     fun failedRefreshKeepsPreviousSnapshot() = runTest {
         val repository = repository()
-        api.newsResult = FeedResult.Success(newsData(newsItem(1)))
+        api.newsResult = FeedResult.Success(listOf(newsItem(1)))
         repository.refresh()
         val fetchedAt = clock.now
         clock.now = Instant.parse("2026-10-14T12:15:00Z")
@@ -57,7 +57,7 @@ class NewsRepositoryTest {
 
         assertIs<FeedResult.Error>(result)
         val snapshot = repository.getNews()
-        assertEquals(listOf(1L), snapshot.items.map { it.id })
+        assertEquals(listOf(newsItem(1)), snapshot.items)
         assertEquals(fetchedAt, snapshot.fetchedAt)
     }
 

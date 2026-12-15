@@ -14,12 +14,12 @@ This is a multi-module project whose primary surface is a **home screen widget**
 
 | Package (root: `com.vfite.football`) | Module | Contents |
 |---|---|---|
-| `api/` | `:shared-domain` (commonMain) | `ApiClient` (raw Ktor calls), `ApiRepository` (interface), `KtorApiRepository` (impl), `HttpClientEngine` (`expect`) |
+| `api/` | `:shared-domain` (commonMain) | `ApiClient` (raw Ktor calls + RSS parsing), `ApiRepository` (interface), `KtorApiRepository` (impl), `RssNewsMapper` (`RssItem` → `NewsItem`, Ukrainian `pubDate` parsing), `HttpClientEngine` (`expect`) |
 | `api/` | `:shared-domain` (androidMain/iosMain) | `actual fun createHttpClientEngine()` — OkHttp on Android, Darwin on iOS |
-| `data/`, `data/models/` | `:shared-domain` | `LatestNewsDataSource` / `MatchesDataSource` interfaces + in-memory `Real*` impls, `NewsRepository` / `MatchesRepository` (read cached data + `refresh()` from API), feed/item models |
+| `data/`, `data/models/` | `:shared-domain` | `LatestNewsDataSource` / `MatchesDataSource` interfaces + Room-backed `Room*` impls (`data/db/`), `NewsRepository` / `MatchesRepository` (read cached data + `refresh()` from API), feed/item models |
 | `domain/` | `:shared-domain` | `FeedResult`, `SyncService` (interface + `SyncState`), `RefreshDataUseCase` |
 | `widget/IWidgetService.kt` | `:shared-domain` | Interface only — implementation is Android-specific |
-| `di/` (`SharedDomainModule.kt`, `ApiModule.kt`) | `:shared-domain` | Kodein modules binding the above; `apiModule(baseUrl)` builds the `HttpClient`/`ApiClient`/`ApiRepository` graph, `sharedDomainModule()` binds data sources, repositories + use cases |
+| `di/` (`SharedDomainModule.kt`, `ApiModule.kt`) | `:shared-domain` | Kodein modules binding the above; `apiModule()` builds the `HttpClient`/`RssParser`/`ApiClient`/`ApiRepository` graph, `sharedDomainModule()` binds data sources, repositories + use cases |
 | `widget/system/`, `widget/renderer/`, `widget/ui/`, `widget/jobs/`, `widget/data/RemoteSyncService.kt` | `:app` | Android framework classes, `IRemoteViewRenderer` impls, `LatestNewsViewModel`, WorkManager job, `SyncService` impl |
 | `di/` (`networkModule.kt`, `domainModule.kt`, `systemService.kt`) | `:app` | Kodein modules binding Android-specific pieces (renderers, `SyncService` impl, `IWidgetService` impl, `LatestNewsViewModel`) |
 
@@ -50,15 +50,25 @@ feedResult
 ### IRemoteViewRenderer — tagged DI binding
 Renderers are bound in DI with a `WidgetMode` tag. To add a new widget mode, bind a new `IRemoteViewRenderer` with its tag in `networkModule` and handle it in `LatestNewsViewModel.toggleMode()`.
 
-### Ktor HTTP client (shared-domain)
+### Ktor HTTP client and news source (shared-domain)
 `ApiClient` wraps a Ktor `HttpClient` configured with `ContentNegotiation` (kotlinx.serialization JSON, `ignoreUnknownKeys = true`).
+News comes from the fixed RSS feed. It is fetched with Ktor (`bodyAsText()`) and parsed by RSS-Parser `6.0.12` (the last release built with Kotlin 2.1.x — don't bump it without bumping Kotlin).
+`RssNewsMapper` never drops an item: missing text becomes `""`, a missing or unparseable `pubDate` becomes `null`.
+`getMatchesFeed` is a stub returning an empty success until a matches source is migrated.
 
-### Data sources are in-memory only
-`RealLatestNewsDataSource` and `RealMatchesDataSource` hold data in memory. 
-There is no local database. 
+### Data sources are cached in Room
+`RoomLatestNewsDataSource` and `RoomMatchesDataSource` store the latest snapshot in a Room KMP database (`data/db/`).
+The cache is re-fetchable, so schema changes bump the version and rely on `fallbackToDestructiveMigration`.
+`NewsItemEntity.pubDateMillis` stores the publish `Instant` as epoch millis (SQLite `INTEGER`, indexed) so ordering and equality are correct across the +0200/+0300 offsets.
 
 ### Logging
 Use `Timber.d(...)` / `Timber.e(...)` throughout — never `Log.*` directly.
+
+### Comments
+Never write comments for code in this repository unless the user directly asks for them.
+
+### CLAUDE.md
+Do not put direct URLs into CLAUDE.md.
 
 ## Domain docs
 

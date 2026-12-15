@@ -26,8 +26,7 @@ import timber.log.Timber
 class LatestNewsRenderer(
     val context: Context,
     val latestNewsViewModel: LatestNewsViewModel,
-    val widgetService: IWidgetService,
-    val newsUrl : String
+    val widgetService: IWidgetService
 ) : IRemoteViewRenderer {
 
     override fun render(widgetId: Int): RemoteViews {
@@ -77,26 +76,11 @@ class LatestNewsRenderer(
     }
 
     private fun showNewsItem(newsItem: NewsItem, remoteViews: RemoteViews, widgetId: Int) {
-        Glide.with(context)
-            .asBitmap()
-            .load(newsItem.imageSmall)
-            .into(object: CustomTarget<Bitmap>() {
-                override fun onLoadCleared(placeholder: Drawable?) {
+        if (newsItem.imageUrl.isNotEmpty()) {
+            loadImage(newsItem.imageUrl, remoteViews)
+        }
 
-                }
-
-                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                    Timber.d("Glide onResourceReady")
-                    if (newsItem.isVideoLoaded) {
-                        remoteViews.setImageViewBitmap(R.id.news_image, resource)
-                    } else {
-                        newsItem.isVideoLoaded = true
-                        widgetService.invalidateWidget()
-                    }
-                }
-            })
-
-        remoteViews.setTextViewText(R.id.news_title, newsItem?.itemTitle)
+        remoteViews.setTextViewText(R.id.news_title, newsItem.title)
 
         remoteViews.setOnClickPendingIntent(
             R.id.prev_btn,
@@ -117,37 +101,37 @@ class LatestNewsRenderer(
             createWidgetPendingEvent(context = context, widgetId = widgetId, action = ACTION_SHOW_MATCHES)
         )
 
-        val newsIntent = getBrowserIntent(context, newsItem)
-        remoteViews.setOnClickPendingIntent(R.id.news_image, newsIntent)
+        if (newsItem.link.isNotEmpty()) {
+            remoteViews.setOnClickPendingIntent(R.id.news_image, getBrowserIntent(context, newsItem.link))
+        }
     }
 
-    private fun getBrowserIntent(context: Context, newsItem: NewsItem): PendingIntent {
-        val urlIntent = Intent(
-            Intent.ACTION_VIEW,
-            Uri.parse(getUrl(newsUrl, context, newsItem))
-        )
+    private fun loadImage(imageUrl: String, remoteViews: RemoteViews) {
+        Glide.with(context)
+            .asBitmap()
+            .load(imageUrl)
+            .into(object: CustomTarget<Bitmap>() {
+                override fun onLoadCleared(placeholder: Drawable?) {
+
+                }
+
+                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                    Timber.d("Glide onResourceReady")
+                    if (imageUrl in latestNewsViewModel.loadedImageUrls) {
+                        remoteViews.setImageViewBitmap(R.id.news_image, resource)
+                    } else {
+                        latestNewsViewModel.loadedImageUrls += imageUrl
+                        widgetService.invalidateWidget()
+                    }
+                }
+            })
+    }
+
+    private fun getBrowserIntent(context: Context, link: String): PendingIntent {
+        Timber.d("getBrowserIntent url = $link")
+        val urlIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
 
         return PendingIntent.getActivity(context, 2,
             urlIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
-
-    private fun getUrl(newsUrl: String, context: Context, newsItem: NewsItem): String {
-        val url = newsUrl.format(
-            newsItem.getCategoryName(context), newsItem.id.toInt()
-        )
-        Timber.d("getUrl for NewsItem,  Url = $url")
-        return url
-    }
-
-    private fun NewsItem.getCategoryName(context: Context): String {
-        val categoriesNames = context.resources.getStringArray(R.array.categoriesName)
-        val categoryCodes = context.resources.getStringArray(R.array.categoriesCodes)
-        categoriesNames.forEachIndexed { index, value ->
-            if (value.equals(category, ignoreCase = true)) {
-                return categoryCodes[index]
-            }
-        }
-        return category
-    }
-
 }
