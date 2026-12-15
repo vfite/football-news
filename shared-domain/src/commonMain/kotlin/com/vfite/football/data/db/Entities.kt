@@ -1,5 +1,6 @@
 package com.vfite.football.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -7,22 +8,18 @@ import kotlinx.datetime.LocalDate
 
 /**
  * One row per news item of the current News Snapshot. Rows get a generated key and
- * keep the API order in [position], so duplicate ids in a response can't fail the insert.
+ * keep the feed order in [position].
  */
 @Entity(tableName = "news_items")
 data class NewsItemEntity(
     @PrimaryKey(autoGenerate = true) val rowId: Long = 0,
     val position: Int,
-    val id: Long,
-    val itemTitle: String,
-    val imageWide: String,
-    val imageSmall: String,
-    val isImportant: Long,
-    val isVideo: Long,
-    val category: String,
-    val postDate: String,
-    val commentsCount: Long,
-    val commentsCountTop: Long
+    val id: Long?,
+    val title: String,
+    val description: String,
+    val link: String,
+    val imageUrl: String,
+    @ColumnInfo(index = true) val pubDateMillis: Long?
 )
 
 /**

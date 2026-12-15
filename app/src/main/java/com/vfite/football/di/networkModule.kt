@@ -11,22 +11,14 @@ import org.kodein.di.bind
 import org.kodein.di.instance
 import org.kodein.di.provider
 
-const val NEWS_URL_TAG = "NEWS_URL_TAG"
-
-// ApiInterface/Retrofit/ApiRepository bindings have moved to
-// :shared-domain's apiModule(baseUrl). This module only wires
-// Android-view-specific renderer bindings.
+// ApiClient/ApiRepository bindings live in :shared-domain's apiModule().
+// This module only wires Android-view-specific renderer bindings.
 fun networkModule(
-    context: Context,
-    newsUrl: String
+    context: Context
 ) = DI.Module("BaseNetwork") {
 
-    bind<String>(NEWS_URL_TAG) with provider {
-        newsUrl
-    }
-
     bind<IRemoteViewRenderer>(WidgetMode.NEWS) with provider {
-        LatestNewsRenderer(context, instance(), instance(), newsUrl)
+        LatestNewsRenderer(context, instance(), instance())
     }
 
     bind<IRemoteViewRenderer>(WidgetMode.MACTHES) with provider {

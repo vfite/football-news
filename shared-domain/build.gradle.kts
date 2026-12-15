@@ -48,6 +48,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             api(libs.room.runtime)
             implementation(libs.sqlite.bundled)
+            implementation(libs.rss.parser)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

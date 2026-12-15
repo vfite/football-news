@@ -23,6 +23,8 @@ ktorVersion = "2.3.12"
 roomVersion = "2.7.2"
 sqliteVersion = "2.5.2"
 kspVersion = "2.1.21-2.0.2"
+# 6.0.12 is the last release built with Kotlin 2.1.x; 6.1+ needs Kotlin 2.4.
+rssParserVersion = "6.0.12"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -53,6 +55,7 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomVersion" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomVersion" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqliteVersion" }
+rss-parser = { module = "com.prof18.rssparser:rssparser", version.ref = "rssParserVersion" }
 ktor-slf4j = {module  = "org.slf4j:slf4j-simple",version = "2.0.9"}
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }

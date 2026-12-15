@@ -1,20 +1,12 @@
 package com.vfite.football.data.models
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import kotlinx.datetime.Instant
 
-@Serializable
 data class NewsItem(
-    val id: Long,
-    val itemTitle: String,
-    val imageWide: String,
-    val imageSmall: String,
-    val isImportant: Long,
-    val isVideo: Long,
-    val category: String,
-    val postDate: String,
-    val commentsCount: Long,
-    val commentsCountTop: Long,
-    @Transient
-    var isVideoLoaded: Boolean = false
+    val id: Long?,
+    val title: String,
+    val description: String,
+    val link: String,
+    val imageUrl: String,
+    val pubDate: Instant?
 )

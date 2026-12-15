@@ -20,10 +20,10 @@ import org.kodein.di.instance
  *
  * The constructor throws when [appGroupId] has no container (missing entitlement).
  */
-class SharedGraph @Throws(IllegalStateException::class) constructor(appGroupId: String, baseUrl: String) {
+class SharedGraph @Throws(IllegalStateException::class) constructor(appGroupId: String) {
 
     private val di = DI {
-        import(apiModule(baseUrl = baseUrl))
+        import(apiModule())
         import(databaseModule(createDatabaseBuilder(appGroupId)))
         import(sharedDomainModule())
     }

@@ -1,33 +1,26 @@
 package com.vfite.football.api
 
-import com.vfite.football.data.models.MatchesData
-import com.vfite.football.data.models.NewsData
+import com.prof18.rssparser.RssParser
+import com.prof18.rssparser.model.RssChannel
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
-import kotlinx.datetime.LocalDate
+import io.ktor.client.statement.bodyAsText
 
 /**
- * Thin wrapper around the Ktor [HttpClient] for the football data endpoints.
- * Throws on network/HTTP errors; callers are expected to translate failures
+ * Thin wrapper around the Ktor [HttpClient] for the football data sources.
+ * Throws on network/HTTP/parsing errors; callers are expected to translate failures
  * into [com.vfite.football.domain.FeedResult] (see [KtorApiRepository]).
  */
 class ApiClient(
     private val httpClient: HttpClient,
-    private val baseUrl: String
+    private val rssParser: RssParser
 ) {
 
-    suspend fun getNewsFeed(): NewsData =
-        httpClient.get("${baseUrl}news/data/") {
-            parameter("do", "main")
-            parameter("page", 1)
-            parameter("limit", 20)
-        }.body()
+    /** Fetches the news RSS with our own Ktor client and parses it; throws `RssParsingException` on malformed XML. */
+    suspend fun getNewsFeed(): RssChannel =
+        rssParser.parse(httpClient.get(NEWS_RSS_URL).bodyAsText())
 
-    suspend fun getMatchesFeed(date: LocalDate): MatchesData =
-        httpClient.get("${baseUrl}games/data/") {
-            parameter("do", "day")
-            parameter("date", date.toString())
-        }.body()
+    companion object {
+        const val NEWS_RSS_URL = "https://football.ua/rss2.ashx"
+    }
 }

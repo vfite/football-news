@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "59ebe2b5b5f28ddaf9e0106100f94eca",
+    "identityHash": "436b8c185dcef3de444d3e49d8fe9444",
     "entities": [
       {
         "tableName": "news_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`rowId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `position` INTEGER NOT NULL, `id` INTEGER NOT NULL, `itemTitle` TEXT NOT NULL, `imageWide` TEXT NOT NULL, `imageSmall` TEXT NOT NULL, `isImportant` INTEGER NOT NULL, `isVideo` INTEGER NOT NULL, `category` TEXT NOT NULL, `postDate` TEXT NOT NULL, `commentsCount` INTEGER NOT NULL, `commentsCountTop` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`rowId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `position` INTEGER NOT NULL, `id` INTEGER, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `link` TEXT NOT NULL, `imageUrl` TEXT NOT NULL, `pubDateMillis` INTEGER)",
         "fields": [
           {
             "fieldPath": "rowId",
@@ -23,62 +23,36 @@
           {
             "fieldPath": "id",
             "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           },
           {
-            "fieldPath": "itemTitle",
-            "columnName": "itemTitle",
+            "fieldPath": "title",
+            "columnName": "title",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "imageWide",
-            "columnName": "imageWide",
+            "fieldPath": "description",
+            "columnName": "description",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "imageSmall",
-            "columnName": "imageSmall",
+            "fieldPath": "link",
+            "columnName": "link",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "isImportant",
-            "columnName": "isImportant",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "isVideo",
-            "columnName": "isVideo",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "category",
-            "columnName": "category",
+            "fieldPath": "imageUrl",
+            "columnName": "imageUrl",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "postDate",
-            "columnName": "postDate",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "commentsCount",
-            "columnName": "commentsCount",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "commentsCountTop",
-            "columnName": "commentsCountTop",
-            "affinity": "INTEGER",
-            "notNull": true
+            "fieldPath": "pubDateMillis",
+            "columnName": "pubDateMillis",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -86,7 +60,18 @@
           "columnNames": [
             "rowId"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_news_items_pubDateMillis",
+            "unique": false,
+            "columnNames": [
+              "pubDateMillis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_news_items_pubDateMillis` ON `${TABLE_NAME}` (`pubDateMillis`)"
+          }
+        ]
       },
       {
         "tableName": "match_items",
@@ -253,7 +238,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '59ebe2b5b5f28ddaf9e0106100f94eca')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '436b8c185dcef3de444d3e49d8fe9444')"
     ]
   }
 }

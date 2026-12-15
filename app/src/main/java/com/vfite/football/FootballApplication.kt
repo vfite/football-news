@@ -22,12 +22,8 @@ class FootballApplication : Application() {
 
     private fun setupKodein() {
         with(DI.global) {
-            addImport(networkModule(
-                context = this@FootballApplication,
-                newsUrl = BuildConfig.NEWS_URL
-                )
-            )
-            addImport(apiModule(baseUrl = BuildConfig.API_URL))
+            addImport(networkModule(context = this@FootballApplication))
+            addImport(apiModule())
             addImport(systemModule(this@FootballApplication))
             addImport(domainModule(this@FootballApplication))
             addImport(databaseModule(createDatabaseBuilder(this@FootballApplication)))

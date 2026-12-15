@@ -32,6 +32,8 @@ class LatestNewsViewModel(
     var listMatches: ArrayList<MatchItem> = arrayListOf()
     var currentItem: Int = 0
 
+    val loadedImageUrls: MutableSet<String> = mutableSetOf()
+
     fun loadData() {
         applicationScope.launch(Dispatchers.Main) {
             coroutineScope {

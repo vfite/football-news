@@ -1,7 +1,6 @@
 package com.vfite.football.data
 
 import com.vfite.football.api.ApiRepository
-import com.vfite.football.data.models.NewsData
 import com.vfite.football.data.models.NewsItem
 import com.vfite.football.data.models.Snapshot
 import com.vfite.football.domain.FeedResult
@@ -15,7 +14,7 @@ interface NewsRepository {
 
     suspend fun getNews(): Snapshot<NewsItem>
 
-    suspend fun refresh(): FeedResult<NewsData>
+    suspend fun refresh(): FeedResult<List<NewsItem>>
 }
 
 class DefaultNewsRepository(
@@ -29,11 +28,11 @@ class DefaultNewsRepository(
         newsDataSource.loadNews() ?: Snapshot.notFetched()
     }
 
-    override suspend fun refresh(): FeedResult<NewsData> = withContext(ioDispatcher) {
+    override suspend fun refresh(): FeedResult<List<NewsItem>> = withContext(ioDispatcher) {
         val newsResponse = apiRepository.getNewsFeed()
         if (newsResponse is FeedResult.Success) {
             val saved = newsDataSource.saveNews(
-                items = newsResponse.feed.data.items,
+                items = newsResponse.feed,
                 fetchedAt = clock.now()
             )
             if (saved is FeedResult.Error) {

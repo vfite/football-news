@@ -18,13 +18,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        val apiBaseUrl: String = providers.gradleProperty("API_URL")
-            .getOrElse("https://football.com/")
-        val newsUrl = providers.gradleProperty("NEWS_URL")
-            .getOrElse("https://football.com/news/%s/%d")
-        buildConfigField("String", "NEWS_URL", "\"$newsUrl\"")
-        buildConfigField("String", "API_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
