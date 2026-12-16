@@ -11,7 +11,8 @@ internal fun NewsItem.toEntity(position: Int) = NewsItemEntity(
     description = description,
     link = link,
     imageUrl = imageUrl,
-    pubDateMillis = pubDate?.toEpochMilliseconds()
+    pubDateMillis = pubDate?.toEpochMilliseconds(),
+    category = category
 )
 
 internal fun NewsItemEntity.toModel() = NewsItem(
@@ -20,7 +21,8 @@ internal fun NewsItemEntity.toModel() = NewsItem(
     description = description,
     link = link,
     imageUrl = imageUrl,
-    pubDate = pubDateMillis?.let(Instant::fromEpochMilliseconds)
+    pubDate = pubDateMillis?.let(Instant::fromEpochMilliseconds),
+    category = category
 )
 
 internal fun MatchItem.toEntity(position: Int) = MatchItemEntity(

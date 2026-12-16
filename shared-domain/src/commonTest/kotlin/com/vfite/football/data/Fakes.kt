@@ -4,6 +4,7 @@ import com.vfite.football.api.ApiRepository
 import com.vfite.football.data.models.MatchItem
 import com.vfite.football.data.models.MatchesData
 import com.vfite.football.data.models.MatchesFeed
+import com.vfite.football.data.models.NewsCategory
 import com.vfite.football.data.models.NewsItem
 import com.vfite.football.domain.FeedResult
 import kotlinx.datetime.Clock
@@ -33,7 +34,8 @@ fun newsItem(id: Int) = NewsItem(
     description = "",
     link = "https://football.ua/x/$id-a.html",
     imageUrl = "https://images.football.ua/$id.jpg",
-    pubDate = Instant.fromEpochSeconds(id.toLong())
+    pubDate = Instant.fromEpochSeconds(id.toLong()),
+    category = NewsCategory.OTHER
 )
 
 fun matchItem(gameId: Int) = MatchItem(gameId = gameId, team1Score = "-", team2Score = "-", time = "20:00")

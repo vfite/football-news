@@ -54,6 +54,9 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        androidUnitTest.dependencies {
+            implementation(libs.sqlite.bundled.jvm)
+        }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
         }
@@ -61,6 +64,10 @@ kotlin {
             implementation(libs.ktor.client.darwin)
         }
     }
+}
+
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "androidx.sqlite", module = "sqlite-bundled-android")
 }
 
 room {
