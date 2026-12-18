@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">Football News</string>
+
+    <string-array name="news_categories">
+        <item>Україна</item>
+        <item>Англія</item>
+        <item>Іспанія</item>
+        <item>Італія</item>
+        <item>Німеччина</item>
+        <item>Франція</item>
+        <item>Нідерланди</item>
+        <item>Португалія</item>
+        <item>Польща</item>
+        <item>Туреччина</item>
+        <item>Ліга Чемпіонів</item>
+        <item>Інше</item>
+    </string-array>
 </resources>

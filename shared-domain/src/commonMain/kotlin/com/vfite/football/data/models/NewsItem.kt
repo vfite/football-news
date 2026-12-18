@@ -8,5 +8,6 @@ data class NewsItem(
     val description: String,
     val link: String,
     val imageUrl: String,
-    val pubDate: Instant?
+    val pubDate: Instant?,
+    val category: NewsCategory?
 )

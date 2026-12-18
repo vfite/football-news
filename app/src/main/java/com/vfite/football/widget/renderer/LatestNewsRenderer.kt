@@ -18,6 +18,7 @@ import com.vfite.football.widget.system.LatestNewsBroadcastReceiver.Companion.AC
 import com.vfite.football.widget.system.LatestNewsBroadcastReceiver.Companion.ACTION_PREV
 import com.vfite.football.widget.system.LatestNewsBroadcastReceiver.Companion.ACTION_SYNC
 import com.vfite.football.widget.ui.LatestNewsViewModel
+import com.vfite.football.widget.ui.toLabel
 import com.vfite.football.domain.SyncState
 import com.vfite.football.widget.system.LatestNewsBroadcastReceiver.Companion.ACTION_SHOW_MATCHES
 import com.vfite.football.widget.system.createWidgetPendingEvent
@@ -80,6 +81,13 @@ class LatestNewsRenderer(
             loadImage(newsItem.imageUrl, remoteViews)
         }
 
+        val category = newsItem.category
+        if (category != null) {
+            remoteViews.setTextViewText(R.id.news_category, category.toLabel(context))
+            remoteViews.setViewVisibility(R.id.news_category, View.VISIBLE)
+        } else {
+            remoteViews.setViewVisibility(R.id.news_category, View.GONE)
+        }
         remoteViews.setTextViewText(R.id.news_title, newsItem.title)
 
         remoteViews.setOnClickPendingIntent(

@@ -7,6 +7,7 @@ import com.vfite.football.data.MatchesDataSource
 import com.vfite.football.data.RoomLatestNewsDataSource
 import com.vfite.football.data.RoomMatchesDataSource
 import com.vfite.football.data.db.FootballDatabase
+import com.vfite.football.data.db.MIGRATION_1_2
 import com.vfite.football.data.db.SnapshotDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -21,7 +22,7 @@ fun databaseModule(builder: RoomDatabase.Builder<FootballDatabase>) = DI.Module(
         builder
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
-            // The cache is fully re-fetchable: a schema change just starts with an empty cache.
+            .addMigrations(MIGRATION_1_2)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

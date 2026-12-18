@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [NewsItemEntity::class, MatchItemEntity::class, FeedInfoEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(LocalDateConverter::class)

@@ -17,7 +17,8 @@ internal fun RssItem.toNewsItem(): NewsItem {
         description = description.orEmpty(),
         link = link,
         imageUrl = (image ?: rawEnclosure?.url).orEmpty(),
-        pubDate = pubDate?.let(::parseRssPubDate)
+        pubDate = pubDate?.let(::parseRssPubDate),
+        category = parseNewsCategory(link)
     )
 }
 

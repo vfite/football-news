@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.vfite.football.data.models.NewsCategory
 import kotlinx.datetime.LocalDate
 
 /**
@@ -19,7 +20,8 @@ data class NewsItemEntity(
     val description: String,
     val link: String,
     val imageUrl: String,
-    @ColumnInfo(index = true) val pubDateMillis: Long?
+    @ColumnInfo(index = true) val pubDateMillis: Long?,
+    val category: NewsCategory?
 )
 
 /**
