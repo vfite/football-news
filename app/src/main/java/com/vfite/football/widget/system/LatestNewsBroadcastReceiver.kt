@@ -8,13 +8,11 @@ import com.vfite.football.util.appWidgetId
 import com.vfite.football.util.isValidAppWidgetId
 import com.vfite.football.widget.IWidgetService
 import com.vfite.football.widget.ui.LatestNewsViewModel
-import org.kodein.di.DI
-import org.kodein.di.conf.global
-import org.kodein.di.direct
-import org.kodein.di.instance
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import timber.log.Timber
 
-class LatestNewsBroadcastReceiver : BroadcastReceiver() {
+class LatestNewsBroadcastReceiver : BroadcastReceiver(), KoinComponent {
 
     companion object {
 
@@ -37,8 +35,8 @@ class LatestNewsBroadcastReceiver : BroadcastReceiver() {
         Timber.d("onReceive ${intent.action}")
         val widgetId = intent.extras.appWidgetId
 
-        val latestNewsViewModel: LatestNewsViewModel = DI.global.direct.instance()
-        val widgetService: IWidgetService = DI.global.direct.instance()
+        val latestNewsViewModel: LatestNewsViewModel = get()
+        val widgetService: IWidgetService = get()
 
         when (intent.action) {
             ACTION_NEXT, ACTION_PREV -> {

@@ -3,16 +3,14 @@ package com.vfite.football.widget.system
 import android.content.Intent
 import android.widget.RemoteViewsService
 import com.vfite.football.widget.ui.LatestNewsViewModel
-import org.kodein.di.DI
-import org.kodein.di.conf.global
-import org.kodein.di.direct
-import org.kodein.di.instance
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
-class MatchesRemoteService : RemoteViewsService() {
+class MatchesRemoteService : RemoteViewsService(), KoinComponent {
 
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
 
-        val latestNewsViewModel: LatestNewsViewModel = DI.global.direct.instance()
+        val latestNewsViewModel: LatestNewsViewModel = get()
         return MatchesProviderFactory(
             this.applicationContext,
             intent,

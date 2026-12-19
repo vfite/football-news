@@ -3,28 +3,26 @@ package com.vfite.football.widget.system
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import com.vfite.football.widget.ui.LatestNewsViewModel
 import com.vfite.football.widget.renderer.IRemoteViewRenderer
-import org.kodein.di.DI
-import org.kodein.di.conf.global
-import org.kodein.di.direct
-import org.kodein.di.instance
+import com.vfite.football.widget.ui.LatestNewsViewModel
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
+import org.koin.core.qualifier.named
 import timber.log.Timber
 
-class FootballWidgetProvider : AppWidgetProvider() {
+class FootballWidgetProvider : AppWidgetProvider(), KoinComponent {
 
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager?,
         appWidgetIds: IntArray
     ) {
-        val latestNewsViewModel = DI.global.direct.instance<LatestNewsViewModel>()
+        val latestNewsViewModel = get<LatestNewsViewModel>()
         latestNewsViewModel.loadData()
         val currentWidgetMode = latestNewsViewModel.mode
         Timber.d("onUpdate, appWidgetIds= $appWidgetIds, currentWidgetMode=$currentWidgetMode")
 
-        val renderer: IRemoteViewRenderer =
-            DI.global.direct.instance(currentWidgetMode)
+        val renderer: IRemoteViewRenderer = get(named(currentWidgetMode))
 
         for (widgetId in appWidgetIds) {
             val remoteViews = renderer.render(widgetId)

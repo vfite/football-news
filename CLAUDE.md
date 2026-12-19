@@ -19,9 +19,9 @@ This is a multi-module project whose primary surface is a **home screen widget**
 | `data/`, `data/models/` | `:shared-domain` | `LatestNewsDataSource` / `MatchesDataSource` interfaces + Room-backed `Room*` impls (`data/db/`), `NewsRepository` / `MatchesRepository` (read cached data + `refresh()` from API), feed/item models |
 | `domain/` | `:shared-domain` | `FeedResult`, `SyncService` (interface + `SyncState`), `RefreshDataUseCase` |
 | `widget/IWidgetService.kt` | `:shared-domain` | Interface only — implementation is Android-specific |
-| `di/` (`SharedDomainModule.kt`, `ApiModule.kt`) | `:shared-domain` | Kodein modules binding the above; `apiModule()` builds the `HttpClient`/`RssParser`/`ApiClient`/`ApiRepository` graph, `sharedDomainModule()` binds data sources, repositories + use cases |
+| `di/` (`ApiModule.kt`, `DatabaseModule.kt`, `SharedDomainModule.kt`) | `:shared-domain` | Koin modules binding the above; `apiModule` builds the `HttpClient`/`RssParser`/`ApiClient`/`ApiRepository` graph, `databaseModule(builder)` binds the Room database, DAO + data sources, `sharedDomainModule` binds repositories + use cases. Shared code never resolves from a global Koin container (no `KoinComponent`, `GlobalContext`, `KoinPlatform`, `startKoin`): iOS builds an isolated `koinApplication` inside `SharedGraph` |
 | `widget/system/`, `widget/renderer/`, `widget/ui/`, `widget/jobs/`, `widget/data/RemoteSyncService.kt` | `:app` | Android framework classes, `IRemoteViewRenderer` impls, `LatestNewsViewModel`, WorkManager job, `SyncService` impl |
-| `di/` (`networkModule.kt`, `domainModule.kt`, `systemService.kt`) | `:app` | Kodein modules binding Android-specific pieces (renderers, `SyncService` impl, `IWidgetService` impl, `LatestNewsViewModel`) |
+| `di/` (`networkModule.kt`, `domainModule.kt`, `systemService.kt`) | `:app` | Koin modules binding Android-specific pieces (renderers, `SyncService` impl, `IWidgetService` impl, `LatestNewsViewModel`); `Context` comes from `androidContext()`. `FootballApplication` calls the global `startKoin { androidContext(...); modules(...) }` with these plus the shared modules; framework entry points (widget provider, receiver, `RemoteViewsService`, `SyncNewsJob`) resolve via `KoinComponent` (`get()` / `by inject()`) |
 
 Rule of thumb: if new code has no Android framework dependency (pure data/business logic, or something an iOS target would also need), it belongs in `:shared-domain`'s `commonMain`. 
 Widget rendering, `Context`-dependent services, and WorkManager jobs stay in `:app`.
@@ -29,7 +29,7 @@ Widget rendering, `Context`-dependent services, and WorkManager jobs stay in `:a
 ### Data flow for widget update
 
 1. `FootballWidgetProvider.onUpdate()` reads `LatestNewsViewModel.mode` (NEWS or MATCHES)
-2. Retrieves the correct `IRemoteViewRenderer` from DI by tag (`WidgetMode` enum)
+2. Retrieves the correct `IRemoteViewRenderer` from Koin by qualifier: `get(named(mode))` (`WidgetMode` enum)
 3. Calls `renderer.render(widgetId)` → returns `RemoteViews`
 4. User button taps go to `LatestNewsBroadcastReceiver` → mutates `LatestNewsViewModel` → calls `widgetService.invalidateWidget()`
 5. Background sync is triggered via `RemoteSyncService` (`SyncService` impl) which enqueues a `SyncNewsJob` (WorkManager `CoroutineWorker`)
@@ -48,7 +48,7 @@ feedResult
 `SyncService.state` (interface in `:shared-domain`, implemented by `RemoteSyncService` in `:app`) is a `SyncState` sealed class: `Synced | Syncing | Failed | None`. Renderers switch on this state to show the loading/failure/content layout.
 
 ### IRemoteViewRenderer — tagged DI binding
-Renderers are bound in DI with a `WidgetMode` tag. To add a new widget mode, bind a new `IRemoteViewRenderer` with its tag in `networkModule` and handle it in `LatestNewsViewModel.toggleMode()`.
+Renderers are bound in Koin with a `WidgetMode` qualifier: `factory<IRemoteViewRenderer>(named(WidgetMode.X)) { ... }`. To add a new widget mode, bind a new `IRemoteViewRenderer` with `named(WidgetMode.X)` in `networkModule` and handle it in `LatestNewsViewModel.toggleMode()`.
 
 ### Ktor HTTP client and news source (shared-domain)
 `ApiClient` wraps a Ktor `HttpClient` configured with `ContentNegotiation` (kotlinx.serialization JSON, `ignoreUnknownKeys = true`).

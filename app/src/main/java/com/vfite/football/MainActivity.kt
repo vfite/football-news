@@ -5,9 +5,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.vfite.football.R
-import org.kodein.di.conf.DIGlobalAware
 
-class MainActivity : AppCompatActivity(), DIGlobalAware {
+class MainActivity : AppCompatActivity() {
 
     lateinit var rootView: LinearLayout
     lateinit var txtData: TextView
