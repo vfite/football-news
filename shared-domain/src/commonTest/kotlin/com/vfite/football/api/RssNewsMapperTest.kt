@@ -1,9 +1,9 @@
 package com.vfite.football.api
 
 import com.prof18.rssparser.model.RawEnclosure
-import com.prof18.rssparser.model.RssItem
 import com.vfite.football.data.db.toEntity
 import com.vfite.football.data.db.toModel
+import com.vfite.football.data.models.NewsCategory
 import com.vfite.football.data.models.NewsItem
 import kotlinx.datetime.Instant
 import kotlin.test.Test
@@ -60,7 +60,8 @@ class RssNewsMapperTest {
                 description = "Text",
                 link = "https://football.ua/italy/593843-napoli-ta-komo.html",
                 imageUrl = "https://images.football.ua/a.jpg",
-                pubDate = Instant.parse("2026-12-14T22:51:14Z")
+                pubDate = Instant.parse("2026-12-14T22:51:14Z"),
+                category = NewsCategory.ITALY
             ),
             item.toNewsItem()
         )
@@ -104,7 +105,7 @@ class RssNewsMapperTest {
     @Test
     fun itemWithMissingFieldsIsKeptWithEmptyValues() {
         assertEquals(
-            NewsItem(id = null, title = "", description = "", link = "", imageUrl = "", pubDate = null),
+            NewsItem(id = null, title = "", description = "", link = "", imageUrl = "", pubDate = null, category = null),
             rssItem().toNewsItem()
         )
     }
@@ -120,43 +121,22 @@ class RssNewsMapperTest {
 
     @Test
     fun roomRoundTripKeepsNullIdAndPubDate() {
-        val news = NewsItem(id = null, title = "T", description = "", link = "", imageUrl = "", pubDate = null)
+        val news = NewsItem(id = null, title = "T", description = "", link = "", imageUrl = "", pubDate = null, category = NewsCategory.ENGLAND)
+
+        assertEquals(news, news.toEntity(position = 0).toModel())
+    }
+
+    @Test
+    fun roomRoundTripKeepsNullCategory() {
+        val news = NewsItem(id = null, title = "T", description = "", link = "", imageUrl = "", pubDate = null, category = null)
 
         assertEquals(news, news.toEntity(position = 0).toModel())
     }
 
     @Test
     fun roomRoundTripKeepsPubDate() {
-        val news = NewsItem(id = 593843, title = "T", description = "", link = "", imageUrl = "", pubDate = Instant.parse("2026-12-14T22:51:14Z"))
+        val news = NewsItem(id = 593843, title = "T", description = "", link = "", imageUrl = "", pubDate = Instant.parse("2026-12-14T22:51:14Z"), category = NewsCategory.CHAMPIONS)
 
         assertEquals(news, news.toEntity(position = 0).toModel())
     }
-
-    private fun rssItem(
-        guid: String? = null,
-        title: String? = null,
-        link: String? = null,
-        pubDate: String? = null,
-        description: String? = null,
-        image: String? = null,
-        rawEnclosure: RawEnclosure? = null
-    ) = RssItem(
-        guid = guid,
-        title = title,
-        author = null,
-        link = link,
-        pubDate = pubDate,
-        description = description,
-        content = null,
-        image = image,
-        audio = null,
-        video = null,
-        sourceName = null,
-        sourceUrl = null,
-        categories = emptyList(),
-        itunesItemData = null,
-        commentsUrl = null,
-        youtubeItemData = null,
-        rawEnclosure = rawEnclosure
-    )
 }

@@ -58,8 +58,13 @@ News comes from the fixed RSS feed. It is fetched with Ktor (`bodyAsText()`) and
 
 ### Data sources are cached in Room
 `RoomLatestNewsDataSource` and `RoomMatchesDataSource` store the latest snapshot in a Room KMP database (`data/db/`).
-The cache is re-fetchable, so schema changes bump the version and rely on `fallbackToDestructiveMigration`.
-`NewsItemEntity.pubDateMillis` stores the publish `Instant` as epoch millis (SQLite `INTEGER`, indexed) so ordering and equality are correct across the +0200/+0300 offsets.
+
+### Testing shared-domain
+After changing anything in `:shared-domain`, run its tests to check the domain logic isn't broken:
+```bash
+./gradlew :shared-domain:testDebugUnitTest
+```
+Tests live in `shared-domain/src/commonTest`; `MigrationTest` is in `shared-domain/src/androidUnitTest` because it needs the JVM SQLite driver. To run a single class, add `--tests "com.vfite.football.api.RssItemCategoryMapperTest"`.
 
 ### Logging
 Use `Timber.d(...)` / `Timber.e(...)` throughout — never `Log.*` directly.
