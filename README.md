@@ -22,5 +22,6 @@ Football-news is a multi-module Android project centered around the home-screen 
 
 - **`:app`** — Android application module. Owns the widget system, DI wiring, and view-layer rendering (`IRemoteViewRenderer` implementations, WorkManager sync jobs).
 - **`:shared-domain`** — Kotlin Multiplatform module (Android + iOS targets) containing the platform-agnostic domain, data, and networking layer, built on Ktor.
+- **`ios-app/`** — Xcode project with a small iOS app and its news widget (small and medium sizes), built on `:shared-domain`. Open `ios-app/football.xcodeproj` in Xcode and run the `football` scheme; Xcode builds the Kotlin framework through Gradle.
 
 See [`CLAUDE.md`](CLAUDE.md) for a detailed breakdown of module responsibilities, dependency injection setup, and data flow.

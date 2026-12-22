@@ -25,6 +25,7 @@ sqliteVersion = "2.5.2"
 kspVersion = "2.1.21-2.0.2"
 # 6.0.12 is the last release built with Kotlin 2.1.x; 6.1+ needs Kotlin 2.4.
 rssParserVersion = "6.0.12"
+skie = "0.10.17"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -74,3 +75,4 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinVersion" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kspVersion" }
 room = { id = "androidx.room", version.ref = "roomVersion" }
+skie = { id = "co.touchlab.skie", version.ref = "skie" }

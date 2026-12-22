@@ -4,10 +4,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import platform.Foundation.NSFileManager
 
-fun createDatabaseBuilder(appGroupId: String): RoomDatabase.Builder<FootballDatabase> {
+internal const val APP_GROUP_ID = "group.com.vfite.football"
+
+internal fun createDatabaseBuilder(): RoomDatabase.Builder<FootballDatabase> {
     val containerPath = NSFileManager.defaultManager
-        .containerURLForSecurityApplicationGroupIdentifier(appGroupId)
+        .containerURLForSecurityApplicationGroupIdentifier(APP_GROUP_ID)
         ?.path
-    checkNotNull(containerPath) { "No App Group container for '$appGroupId'; check the target's entitlements" }
+    checkNotNull(containerPath) { "No App Group container for '$APP_GROUP_ID'; check the target's entitlements" }
     return Room.databaseBuilder<FootballDatabase>(name = "$containerPath/$DATABASE_NAME")
 }

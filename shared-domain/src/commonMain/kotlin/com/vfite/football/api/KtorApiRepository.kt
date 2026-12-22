@@ -6,6 +6,7 @@ import com.vfite.football.data.models.NewsItem
 import com.vfite.football.domain.FeedResult
 import io.ktor.client.plugins.ResponseException
 import io.ktor.util.network.UnresolvedAddressException
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.datetime.LocalDate
 
@@ -27,6 +28,8 @@ class KtorApiRepository(
     private suspend fun <T : Any> safeCall(execute: suspend () -> T): FeedResult<T> {
         return try {
             FeedResult.Success(execute())
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: UnresolvedAddressException) {
             FeedResult.Error(Exception(e.message, e))
         } catch (e: SerializationException) {

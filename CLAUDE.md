@@ -9,6 +9,7 @@ This is a multi-module project whose primary surface is a **home screen widget**
 - **`:app`** — Android application module. Owns the widget system classes, DI wiring, and view-layer rendering.
 - **`:shared-domain`** — Kotlin Multiplatform library module (Android + iOS targets) added to make the domain/data/networking layer reusable outside `:app`. 
 - All platform-agnostic business logic lives here now; `:app` only contains Android-specific glue.
+- **`ios-app/`** — Xcode project for the iOS app and its news widget (`football.xcodeproj`). It is not a Gradle module: its widget target runs `:shared-domain:embedAndSignAppleFrameworkForXcode` and links the static `SharedDomain` framework.
 
 ### What lives where
 
