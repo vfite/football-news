@@ -1,0 +1,5 @@
+APP_BUNDLE_ID = com.vfite.football
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"

@@ -19,9 +19,9 @@ object SharedGraph {
         get() = app?.koin ?: error("SharedGraph.start() not called")
 
     @Throws(IllegalStateException::class)
-    fun start(appGroupId: String) {
+    fun start() {
         if (app != null) return
-        val builder = createDatabaseBuilder(appGroupId)
+        val builder = createDatabaseBuilder()
         app = koinApplication {
             modules(
                 apiModule,
